@@ -5,9 +5,10 @@
  window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};
  gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
  let loaded=false,choice=null;try{choice=localStorage.getItem(key);}catch(_){}
- const safeLocation=location.origin+location.pathname;
+ const qa=new URLSearchParams(location.search).get('qa')==='audience';
+ const safeLocation=location.origin+(qa?'/qa/audience/':location.pathname);
  function start(){if(loaded)return;loaded=true;gtag('consent','update',{analytics_storage:'granted'});gtag('js',new Date());gtag('set',{page_location:safeLocation,page_referrer:document.referrer?new URL(document.referrer).origin:''});
- const cfg={send_page_view:true,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:safeLocation,page_language:es?'es':'en'};
+ const cfg={send_page_view:true,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:safeLocation,page_language:es?'es':'en'};if(qa){cfg.page_path='/qa/audience/';cfg.debug_mode=true;cfg.traffic_type='internal';}
  const q=new URLSearchParams(location.search),campaign={};['source','medium','campaign','term','content'].forEach(k=>{const v=q.get('utm_'+k);if(v&&v.length<=100&&!/[@\r\n]/.test(v))campaign[k]=v;});if(Object.keys(campaign).length)cfg.campaign=campaign;
  gtag('config',ID,cfg);const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);}
  function select(value){choice=value;try{localStorage.setItem(key,value);}catch(_){}document.getElementById('analytics-choice')?.remove();if(value==='granted')start();else{gtag('consent','update',{analytics_storage:'denied'});document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(n=>n==='_ga'||n.startsWith('_ga_')).forEach(n=>{['',';domain=.mindotrailclub.com'].forEach(d=>{document.cookie=n+'=;Max-Age=0;path=/'+d;});});}}
