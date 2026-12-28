@@ -14,4 +14,16 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://mindotrailclub.com/es/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://mindotrailclub.com/" />
   </url>
+  <url>
+    <loc>https://mindotrailclub.com/join/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mindotrailclub.com/join/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://mindotrailclub.com/es/unete/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mindotrailclub.com/join/" />
+  </url>
+  <url>
+    <loc>https://mindotrailclub.com/es/unete/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mindotrailclub.com/join/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://mindotrailclub.com/es/unete/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mindotrailclub.com/join/" />
+  </url>
 </urlset>
