@@ -5,14 +5,14 @@
   const form=document.querySelector('#updates')
   const storage='mtc_updates_touches_v1'
   const consent=()=> {
-    try {return !navigator.globalPrivacyControl && localStorage.getItem('mtc_analytics_consent_v1')==='granted' && !new URLSearchParams(location.search).has('qa')}
+    try {return !window.mtcQA && !navigator.globalPrivacyControl && localStorage.getItem('mtc_analytics_consent_v1')==='granted' && !new URLSearchParams(location.search).has('qa')}
     catch{return false}
   }
   const params=new URLSearchParams(location.search)
   const origins={
     'google.com':'google','google.com.ec':'google','bing.com':'bing','duckduckgo.com':'duckduckgo','search.yahoo.com':'yahoo',
     'chatgpt.com':'chatgpt','chat.openai.com':'chatgpt','claude.ai':'claude','perplexity.ai':'perplexity','gemini.google.com':'gemini','copilot.microsoft.com':'copilot',
-    'instagram.com':'instagram','facebook.com':'facebook','tiktok.com':'tiktok','youtube.com':'youtube','x.com':'x','t.co':'x','wa.me':'whatsapp',
+    'instagram.com':'instagram','facebook.com':'facebook','tiktok.com':'tiktok','youtube.com':'youtube','x.com':'x','t.co':'x','wa.me':'whatsapp','whatsapp.com':'whatsapp',
     'mindobirdwatching.com':'mindobirdwatching','experienceecuador.com':'experienceecuador'
   }
   function capture(){
@@ -26,6 +26,7 @@
       const safe=k=>/^[a-z0-9_-]{1,48}$/i.test(params.get(k)||'')&&!/\d{7}/.test(params.get(k))?params.get(k):null
       const utm=safe('utm_source')
       if(!saved.firstSource||utm||(ref&&!internal)){
+        sessionStorage.removeItem('mtc_placement')
         const touch={source:utm||channel||(ref?'unknown':'direct'),
           medium:utm?safe('utm_medium')||'unknown':!channel?'unknown':
           ['chatgpt','claude','perplexity','gemini','copilot'].includes(channel)?'ai':
@@ -54,12 +55,13 @@
     const r=await fetch('/api/updates/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(24000)})
     return r
   }
-  function track(event){
-    if(!consent())return
+  function track(event,originalPlacement,signupLanguage){
+    if(!consent()||!window.mtcAnalyticsAllowed?.())return
     let placement='direct'
     try{placement=sessionStorage.getItem('mtc_placement')||placement}catch{}
+    if(originalPlacement)placement=originalPlacement
     if(!['hero','header','interest'].includes(placement))placement='direct'
-    window.gtag?.('event',event,{page_language:es?'es':'en',cta_location:placement})
+    window.gtag?.('event',event,{page_language:es?'es':'en',signup_language:signupLanguage==='es'||signupLanguage==='en'?signupLanguage:(es?'es':'en'),cta_location:placement})
   }
   function done(s){
     form.replaceChildren(message)
@@ -87,7 +89,10 @@
         const r=await api(action[1],{token:action[2]})
         if(r.status===410){done(t('This link has expired or was already used. Request a new email if needed.','Este enlace caducó o ya se usó. Si hace falta, solicita otro correo.'));return}
         if(!r.ok)throw Error()
-        if(confirm)track('outing_update_confirmed')
+        if(confirm){
+          const result=await r.json().catch(()=>null)
+          if(result?.ok===true && result.measure===true)track('outing_update_confirmed',result.placement,result.language)
+        }
         done(confirm?t('You’re on the list! We’ll email you when the next outing is confirmed.','¡Listo! Te avisaremos por correo cuando se confirme la próxima salida.'):t('You’re unsubscribed.','Cancelaste tu suscripción.'))
       }catch{status(t('Please try again.','Vuelve a intentarlo.'),'error');button.disabled=false}
     }
@@ -151,7 +156,7 @@
       if(!r.ok){
         status(r.status===400?t('Check your name, email and phone number.','Revisa tu nombre, correo y teléfono.'):r.status===422?t('Use an @example.com address for this preview.','Usa una dirección @example.com para esta prueba.'):r.status===403?challengeError:fail,'error')
       }else{
-        track('outing_update_request')
+        if((await r.json().catch(()=>null))?.ok===true)track('outing_update_request')
         done(t('Check your inbox. Open the email and confirm within 24 hours to receive updates.','Revisa tu correo. Abre el mensaje y confirma tu suscripción en las próximas 24 horas.'))
         return
       }

@@ -101,7 +101,7 @@ h1{max-width:10ch;margin:0 0 18px;color:var(--forest-deep);font-size:clamp(50px,
 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 
-/* Club campaign hero: bold typography with abstract trail contours, not documentary imagery. */
+/* Trail Club campaign */
 .hero{padding:14px 0 28px}
 .heroShell{grid-template-columns:1.25fr .75fr;min-height:620px;background:var(--forest-deep);border:0;border-radius:12px;color:var(--cream);box-shadow:none}
 .heroShell::before{display:none}
@@ -119,12 +119,6 @@ h1>span:not(.heroDot){color:var(--moss)}
 .heroTextLink:focus-visible{outline:3px solid var(--moss);outline-offset:5px}
 .heroNote{max-width:370px;margin:25px 0 0;color:#b7c7ba;font-size:11px;line-height:1.6}
 .heroMedia{padding:0;overflow:hidden;border-left:1px solid rgba(169,191,120,.2);background:#123f25}
-.trailArt{position:relative;align-self:stretch;justify-self:stretch;min-height:100%;overflow:hidden;background:radial-gradient(ellipse at 75% 25%,#315b36,transparent 75%)}
-.trailContour{position:absolute;width:440px;height:620px;border:1px solid #78935a;border-radius:45% 55% 65% 35% / 60% 30% 70% 40%;transform:rotate(30deg)}
-.contourOne{left:-80px;top:40px}.contourTwo{left:-25px;top:5px;width:330px;height:510px}.contourThree{left:30px;top:-30px;width:220px;height:400px}
-.trailPath{position:absolute;width:170px;height:550px;left:25%;top:5%;border:5px solid var(--trail);border-top:0;border-bottom:0;border-right:0;border-radius:70% 0 0 40%;transform:rotate(25deg)}
-.trailCoordinates{position:absolute;top:30px;right:26px;color:#c5d7b3;font-size:9px;font-weight:700;letter-spacing:.16em;writing-mode:vertical-rl}
-.trailArtLabel{position:absolute;bottom:30px;left:25px;right:20px;color:var(--moss);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .interestPanel{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:48px;padding:36px;border:1px solid var(--line);border-radius:12px;background:#e8eddf}
 .interestPanel h2{font-size:clamp(28px,3.5vw,40px)}
 .interestNote{margin:14px 0 0;font-size:11px;line-height:1.65;color:var(--muted)}
@@ -136,3 +130,31 @@ h1>span:not(.heroDot){color:var(--moss)}
 .section{scroll-margin-top:20px}
 @media(max-width:850px){.heroShell{grid-template-columns:1fr;min-height:0}.heroCopy{align-items:flex-start;text-align:left;padding:36px}.heroMedia{display:none}.heroLead{max-width:550px}h1{font-size:clamp(64px,11vw,96px)}.interestPanel{gap:24px;grid-template-columns:1fr}}
 @media(max-width:560px){.hero{padding-top:8px}.heroCopy{padding:34px 24px}.eyebrow{font-size:10px;margin-bottom:26px}h1{font-size:clamp(55px,16vw,82px)}.heroActions{flex-direction:row;width:auto;gap:18px}.heroActions .btn{width:auto}.heroTextLink{font-size:12px}.heroNote{font-size:11px}.interestPanel{padding:25px 22px}.section{padding:30px 0}}
+
+/* The full-width photograph stays visible to the right of the headline. */
+.heroShell{isolation:isolate;grid-template-columns:minmax(0,1fr)}
+.heroCopy{max-width:680px;z-index:2}
+.heroMedia{display:block;position:absolute;inset:0;z-index:0;border:0;padding:0}
+.heroMedia img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 77%;filter:none}
+.heroMedia::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,30,18,.98),rgba(4,32,21,.87) 33%,rgba(4,30,18,.28) 69%,rgba(4,30,18,.06)),linear-gradient(0deg,#02190f80,transparent 55%)}
+.heroShell .heroNote{color:#e2eadd}
+.heroShell .heroPace{color:#e4eddc}
+.heroShell h1>span:not(.heroDot),.heroShell .eyebrow{color:#cbe692}
+.heroShell .heroDot{color:#ff8033}
+.clubShare{position:absolute;z-index:3;right:28px;bottom:26px;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:10px 16px;border-radius:28px;color:#fff;background:#062519db;border:1px solid #ffffff80;font-weight:700;font-size:13px}
+.clubShare:hover,.clubShare:focus-visible{background:#13442b;outline:2px solid #cbe692;outline-offset:2px}
+.clubShare svg{width:19px;height:19px}
+@media(max-width:950px){
+ .heroCopy{padding:40px 34px 80px;max-width:560px}
+ .heroMedia::after{background:linear-gradient(90deg,#032214ed,#042a19bb 52%,#031d1240),linear-gradient(0deg,#051a11aa,transparent)}
+ .clubShare{bottom:20px;right:24px}
+}
+@media(max-width:600px){
+ .heroMedia img{object-position:52% 68%}
+ .heroMedia::after{background:linear-gradient(0deg,#041d11f7 0%,#062314db 36%,#06231575 77%,#04241655),linear-gradient(90deg,#051f14aa,transparent 92%)}
+ .heroCopy{padding:32px 22px 16px;min-width:0}
+ .heroShell .heroActions{flex-wrap:wrap;gap:10px 20px}
+ .clubShare{position:relative;right:auto;bottom:auto;justify-self:start;margin:0 22px 24px;padding:9px 13px;font-size:12px}
+ .heroShell h1{font-size:clamp(48px,15vw,84px)}
+ .heroShell .eyebrow{white-space:normal;width:auto;color:#efffcf}
+}
