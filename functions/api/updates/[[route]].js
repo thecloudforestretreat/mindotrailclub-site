@@ -41,7 +41,7 @@ async function signup(p,env,url,test,now,allowTracking) {
   if(!await verify(p.token,env,url.hostname,test))return reply(403)
   const token=key(),hash=await digest(token)
   const preferences={first,last,country:"+"+code,phone,language:p.language,interests:[...new Set(p.interests)],
-    firstSource:allowTracking?source(p.firstSource):null,latestSource:allowTracking?source(p.latestSource):null}
+    analytics:allowTracking,firstSource:allowTracking?source(p.firstSource):null,latestSource:allowTracking?source(p.latestSource):null}
   // A repeat request cannot change active preferences until the recipient confirms.
   const result=await db.prepare(`INSERT INTO mtc_subscribers
     (id,email,created_at,language,status,pending_key,pending_at,pending_data)
@@ -103,7 +103,7 @@ export async function onRequest({request,env}) {
       return reply(200)
     }
     const hash=await digest(p.token)
-    const row=await db.prepare("SELECT pending_data FROM mtc_subscribers WHERE pending_key=? AND pending_at>?").bind(hash,now-86400).first()
+    const row=await db.prepare("SELECT pending_data,confirmed_at FROM mtc_subscribers WHERE pending_key=? AND pending_at>?").bind(hash,now-86400).first()
     if(!row)return reply(410)
     const data=JSON.parse(row.pending_data)
     if(!data.last||!data.country||!data.phone)return reply(410)
@@ -118,6 +118,9 @@ export async function onRequest({request,env}) {
     if(!saved.meta.changes)return reply(410)
     // Keep consent durable even when a delivery provider fails.
     await notify(env,notificationId,test).catch(()=>console.error('Outing notification pending'))
-    return reply(200)
+    // Do not infer acquisition from the device that opens the email.
+    const measure=data.analytics===true && row.confirmed_at===null && request.headers.get('Sec-GPC')!=='1'
+    const placement=data.latestSource?.placement
+    return reply(200,{measure,language:measure?data.language:null,placement:measure && ['hero','header','interest'].includes(placement)?placement:'direct'})
   }catch{console.error('Outing updates unavailable',action==='signup'?'signup':'subscription');return reply(503)}
 }
